@@ -1,0 +1,25 @@
+# secrets and credentials - never commit these
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets/
+credentials*.json
+*token*
+*password*
+
+# private working material - the real product lives elsewhere
+private/
+backup/
+backups/
+exports/
+*.bak
+*.sql
+*.csv
+
+# tooling
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

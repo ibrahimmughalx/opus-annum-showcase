@@ -1,0 +1,16 @@
+{
+  "name": "local-first-planner-core",
+  "version": "0.1.0",
+  "description": "A tiny, dependency-free starter library for local-first planner apps: versioned state, migrations, JSON export/import, progress maths and calendar grids.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": "./src/index.js",
+  "files": ["src", "LICENSE", "NOTICE.md"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "keywords": ["planner", "local-first", "calendar", "goals", "starter"],
+  "license": "MIT",
+  "private": false
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>local-first-planner-core: demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; background: #0e0d0b; color: #efeae0; }
+    h1 { font-size: 1.3rem; }
+    form { display: flex; gap: .5rem; margin: 1rem 0; }
+    input, button { font: inherit; padding: .5rem .7rem; border-radius: .5rem; border: 1px solid #3a352c; background: #1a1713; color: inherit; }
+    input[type=text] { flex: 1; }
+    button { cursor: pointer; }
+    li { margin: .9rem 0; list-style: none; }
+    .bar { height: .5rem; border-radius: .25rem; background: #2a261f; overflow: hidden; margin-top: .3rem; }
+    .bar > i { display: block; height: 100%; background: #d8b46a; }
+    small { color: #9a9388; }
+  </style>
+</head>
+<body>
+  <h1>My goals</h1>
+  <form id="add">
+    <input type="text" id="title" placeholder="New goal, e.g. Read 12 books" required>
+    <input type="number" id="target" value="12" min="1" aria-label="Target">
+    <button>Add</button>
+  </form>
+  <ul id="list" style="padding:0"></ul>
+  <p><button id="export">Download backup</button></p>
+  <small>Stored only in this browser. Serve this folder over http (for example <code>python -m http.server</code>) so the module can load.</small>
+
+  <script type="module">
+    import { createStore, progress } from '../src/index.js';
+
+    const store = createStore({ key: 'demo-goals', version: 1, defaults: { goals: [] } });
+    const list = document.getElementById('list');
+
+    function render() {
+      list.replaceChildren();
+      store.get().goals.forEach((goal, index) => {
+        const item = document.createElement('li');
+        const fraction = progress(goal);
+        const label = document.createElement('div');
+        label.textContent = `${goal.title}: ${goal.current} / ${goal.target}`;
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.setAttribute('role', 'progressbar');
+        bar.setAttribute('aria-valuenow', String(Math.round(fraction * 100)));
+        const fill = document.createElement('i');
+        fill.style.width = `${fraction * 100}%`;
+        bar.append(fill);
+        const plus = document.createElement('button');
+        plus.textContent = '+1';
+        plus.addEventListener('click', () => store.update((d) => {
+          d.goals[index].current += 1;
+          return d;
+        }));
+        item.append(label, bar, plus);
+        list.append(item);
+      });
+    }
+
+    store.subscribe(render);
+    render();
+
+    document.getElementById('add').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const target = Number(document.getElementById('target').value) || 1;
+      if (!title) return;
+      store.update((d) => {
+        d.goals.push({ title, start: 0, target, current: 0 });
+        return d;
+      });
+      event.target.reset();
+    });
+
+    document.getElementById('export').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([store.exportJSON()], { type: 'application/json' }));
+      const link = Object.assign(document.createElement('a'), { href: url, download: 'goals-backup.json' });
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
